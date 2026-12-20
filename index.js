@@ -845,13 +845,11 @@ class BAirInstance extends InstanceBase {
 	parseMeters1(buf) {
 		if (buf[0] != 40) return
 
-		// if (this.lastMeter && Date.now() - this.lastMeter < 50) {
-		// 	return
-		// }
-		let data = new DataView(buf.slice(4).buffer)
+		const now = Date.now()
+		const updateDisplay = !this.lastMeter || now - this.lastMeter >= 50
 
-		let variables = {}
-		let feedbacks = []
+		const data = new DataView(buf.slice(4).buffer)
+		const variables = {}
 
 		for (let i = 0; i < 40; i++) {
 			const m = this.meter1[i]
@@ -867,15 +865,17 @@ class BAirInstance extends InstanceBase {
 			mv.samples[mv.count] = newVal
 			total += newVal
 			mv.total = total
-			if (this.lastMeter && Date.now() - this.lastMeter > 50) {
+			if (updateDisplay) {
 				if (mv.fbSubs.size > 0 && newVal != oldVal) {
 					this.checkFeedbacksById(...mv.fbSubs)
 				}
 				variables[mv.vName] = Math.max(Math.round(total) / 10, -60.0)
 			}
 		}
-		this.setVariableValues(variables)
-		this.lastMeter = Date.now()
+		if (updateDisplay) {
+			this.setVariableValues(variables)
+			this.lastMeter = now
+		}
 	}
 
 	// define static instance variables
