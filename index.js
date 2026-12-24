@@ -175,7 +175,7 @@ class BAirInstance extends InstanceBase {
 		}
 		if (this.scanPort) {
 			this.scanPort.close()
-			delete this.scanport
+			delete this.scanPort
 		}
 	}
 
